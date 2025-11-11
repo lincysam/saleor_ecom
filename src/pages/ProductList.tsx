@@ -9,9 +9,10 @@ import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Filter, Star, Check, ArrowUpDown, Search } from 'lucide-react';
+import { Filter, Star, Check, ArrowUpDown, Search, ChevronDown } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter, SheetClose } from '@/components/ui/sheet';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
 import AppBreadcrumbs from '@/components/AppBreadcrumbs';
 import { MobileProductCard } from '@/components/MobileProductCard';
@@ -175,123 +176,158 @@ const ProductList = () => {
   const FilterContent = () => (
     <div className="space-y-3">
       {/* Brand Filter with Search */}
-      <Card className="p-4 md:p-5 border-border/50 shadow-sm">
-        <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4 border-b pb-2">Brand</h3>
-        <div className="space-y-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search Brand"
-              value={brandSearchQuery}
-              onChange={(e) => setBrandSearchQuery(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-          <div className="max-h-[200px] overflow-y-auto space-y-2">
-            {filteredBrands.map((brand) => (
-              <div key={brand} className="flex items-center space-x-2.5">
-                <Checkbox
-                  id={`brand-${brand}`}
-                  checked={selectedBrands.includes(brand)}
-                  onCheckedChange={(checked) => {
-                    if (checked) {
-                      setSelectedBrands([...selectedBrands, brand]);
-                    } else {
-                      setSelectedBrands(selectedBrands.filter(b => b !== brand));
-                    }
-                  }}
+      <Card className="p-3 border-border/50 shadow-sm">
+        <Collapsible defaultOpen={true}>
+          <CollapsibleTrigger className="flex items-center justify-between w-full py-2 hover:bg-muted/50 px-2 rounded transition-colors group">
+            <h3 className="font-bold text-sm uppercase tracking-wide">Brand</h3>
+            <ChevronDown className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pt-3 px-2">
+            <div className="space-y-3">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search Brand"
+                  value={brandSearchQuery}
+                  onChange={(e) => setBrandSearchQuery(e.target.value)}
+                  className="pl-10"
                 />
-                <Label htmlFor={`brand-${brand}`} className="text-sm cursor-pointer flex-1">
-                  {brand}
-                </Label>
               </div>
-            ))}
-          </div>
-        </div>
+              <div className="max-h-[200px] overflow-y-auto space-y-2">
+                {filteredBrands.map((brand) => (
+                  <div key={brand} className="flex items-center space-x-2.5">
+                    <Checkbox
+                      id={`brand-${brand}`}
+                      checked={selectedBrands.includes(brand)}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          setSelectedBrands([...selectedBrands, brand]);
+                        } else {
+                          setSelectedBrands(selectedBrands.filter(b => b !== brand));
+                        }
+                      }}
+                    />
+                    <Label htmlFor={`brand-${brand}`} className="text-sm cursor-pointer flex-1">
+                      {brand}
+                    </Label>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       </Card>
 
       {/* Customer Reviews */}
-      <Card className="p-4 md:p-5 border-border/50 shadow-sm">
-        <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4 border-b pb-2">Customer Reviews</h3>
-        <div className="space-y-3">
-          {[4, 3, 2, 1].map((rating) => (
-            <button
-              key={rating}
-              onClick={() => setSelectedRating(rating === selectedRating ? 0 : rating)}
-              className={`w-full flex items-center gap-2 text-left p-2 rounded-md hover:bg-muted transition-all ${
-                selectedRating === rating ? 'bg-primary/10 text-primary font-semibold' : ''
-              }`}
-            >
-              <div className="flex items-center">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={`h-4 w-4 ${
-                      i < rating ? 'fill-[#FFA41C] text-[#FFA41C]' : 'text-muted-foreground/30'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-sm font-medium">& Up</span>
-              {selectedRating === rating && <Check className="h-4 w-4 ml-auto text-primary" />}
-            </button>
-          ))}
-        </div>
+      <Card className="p-3 border-border/50 shadow-sm">
+        <Collapsible defaultOpen={true}>
+          <CollapsibleTrigger className="flex items-center justify-between w-full py-2 hover:bg-muted/50 px-2 rounded transition-colors group">
+            <h3 className="font-bold text-sm uppercase tracking-wide">Customer Reviews</h3>
+            <ChevronDown className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pt-3 px-2">
+            <div className="space-y-3">
+              {[4, 3, 2, 1].map((rating) => (
+                <button
+                  key={rating}
+                  onClick={() => setSelectedRating(rating === selectedRating ? 0 : rating)}
+                  className={`w-full flex items-center gap-2 text-left p-2 rounded-md hover:bg-muted transition-all ${
+                    selectedRating === rating ? 'bg-primary/10 text-primary font-semibold' : ''
+                  }`}
+                >
+                  <div className="flex items-center">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-4 w-4 ${
+                          i < rating ? 'fill-[#FFA41C] text-[#FFA41C]' : 'text-muted-foreground/30'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-sm font-medium">& Up</span>
+                  {selectedRating === rating && <Check className="h-4 w-4 ml-auto text-primary" />}
+                </button>
+              ))}
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       </Card>
 
       {/* Price */}
-      <Card className="p-4 md:p-5 border-border/50 shadow-sm">
-        <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4 border-b pb-2">Price</h3>
-        <RadioGroup value={selectedPriceRange} onValueChange={setSelectedPriceRange}>
-          <div className="space-y-2.5 md:space-y-3">
-            {priceRanges.map((range) => (
-              <div key={range.label} className="flex items-center space-x-2.5 md:space-x-3 p-1.5 rounded-md hover:bg-muted transition-colors">
-                <RadioGroupItem value={range.label} id={range.label} />
-                <Label
-                  htmlFor={range.label}
-                  className="text-xs md:text-sm font-medium cursor-pointer flex-1"
-                >
-                  {range.label}
-                </Label>
+      <Card className="p-3 border-border/50 shadow-sm">
+        <Collapsible defaultOpen={true}>
+          <CollapsibleTrigger className="flex items-center justify-between w-full py-2 hover:bg-muted/50 px-2 rounded transition-colors group">
+            <h3 className="font-bold text-sm uppercase tracking-wide">Price</h3>
+            <ChevronDown className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pt-3 px-2">
+            <RadioGroup value={selectedPriceRange} onValueChange={setSelectedPriceRange}>
+              <div className="space-y-2.5">
+                {priceRanges.map((range) => (
+                  <div key={range.label} className="flex items-center space-x-2.5 p-1.5 rounded-md hover:bg-muted transition-colors">
+                    <RadioGroupItem value={range.label} id={range.label} />
+                    <Label
+                      htmlFor={range.label}
+                      className="text-sm font-medium cursor-pointer flex-1"
+                    >
+                      {range.label}
+                    </Label>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </RadioGroup>
+            </RadioGroup>
+          </CollapsibleContent>
+        </Collapsible>
       </Card>
 
       {/* Deals & Discounts */}
-      <Card className="p-4 md:p-5 border-border/50 shadow-sm">
-        <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4 border-b pb-2">Deals & Discounts</h3>
-        <div className="space-y-2.5 md:space-y-3">
-          <div className="flex items-center space-x-2.5 md:space-x-3">
-            <Checkbox
-              id="deals"
-              checked={showDealsOnly}
-              onCheckedChange={(checked) => setShowDealsOnly(checked as boolean)}
-            />
-            <Label htmlFor="deals" className="text-xs md:text-sm font-medium cursor-pointer hover:text-primary transition-colors">
-              🔥 Today's Deals
-            </Label>
-          </div>
-        </div>
+      <Card className="p-3 border-border/50 shadow-sm">
+        <Collapsible defaultOpen={true}>
+          <CollapsibleTrigger className="flex items-center justify-between w-full py-2 hover:bg-muted/50 px-2 rounded transition-colors group">
+            <h3 className="font-bold text-sm uppercase tracking-wide">Deals & Discounts</h3>
+            <ChevronDown className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pt-3 px-2">
+            <div className="space-y-2.5">
+              <div className="flex items-center space-x-2.5">
+                <Checkbox
+                  id="deals"
+                  checked={showDealsOnly}
+                  onCheckedChange={(checked) => setShowDealsOnly(checked as boolean)}
+                />
+                <Label htmlFor="deals" className="text-sm font-medium cursor-pointer hover:text-primary transition-colors">
+                  🔥 Today's Deals
+                </Label>
+              </div>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       </Card>
 
       {/* Eligibility */}
-      <Card className="p-4 md:p-5 border-border/50 shadow-sm">
-        <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4 border-b pb-2">Eligibility</h3>
-        <div className="space-y-2.5 md:space-y-3">
-          <div className="flex items-center space-x-2.5 md:space-x-3">
-            <Checkbox
-              id="prime"
-              checked={showPrimeOnly}
-              onCheckedChange={(checked) => setShowPrimeOnly(checked as boolean)}
-            />
-            <Label htmlFor="prime" className="text-xs md:text-sm font-medium cursor-pointer flex items-center gap-1.5 hover:text-primary transition-colors">
-              <span className="text-primary font-bold text-sm md:text-base">★</span>
-              <span className="text-primary font-bold">Premium</span> Eligible
-            </Label>
-          </div>
-        </div>
+      <Card className="p-3 border-border/50 shadow-sm">
+        <Collapsible defaultOpen={true}>
+          <CollapsibleTrigger className="flex items-center justify-between w-full py-2 hover:bg-muted/50 px-2 rounded transition-colors group">
+            <h3 className="font-bold text-sm uppercase tracking-wide">Eligibility</h3>
+            <ChevronDown className="h-4 w-4 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pt-3 px-2">
+            <div className="space-y-2.5">
+              <div className="flex items-center space-x-2.5">
+                <Checkbox
+                  id="prime"
+                  checked={showPrimeOnly}
+                  onCheckedChange={(checked) => setShowPrimeOnly(checked as boolean)}
+                />
+                <Label htmlFor="prime" className="text-sm font-medium cursor-pointer flex items-center gap-1.5 hover:text-primary transition-colors">
+                  <span className="text-primary font-bold">★</span>
+                  <span className="text-primary font-bold">Premium</span> Eligible
+                </Label>
+              </div>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
       </Card>
     </div>
   );
