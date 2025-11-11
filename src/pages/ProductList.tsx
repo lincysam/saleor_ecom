@@ -344,14 +344,14 @@ const ProductList = () => {
                 <Button
                   variant="link"
                   onClick={clearAllFilters}
-                  className="h-auto p-0 text-primary hover:text-primary/80 hidden md:inline-flex"
+                  className="h-auto p-0 text-primary hover:text-primary/80 hidden lg:inline-flex"
                 >
                   Clear all filters
                 </Button>
               )}
             </div>
-            {/* Desktop Sort Dropdown */}
-            <div className="hidden md:block">
+            {/* Tablet/Desktop Sort Dropdown */}
+            <div className="hidden lg:block">
               <Select value={sortBy} onValueChange={setSortBy}>
                 <SelectTrigger className="w-[200px] shadow-sm">
                   <SelectValue placeholder="Sort by" />
@@ -368,7 +368,7 @@ const ProductList = () => {
         </div>
 
         {/* Mobile Filter and Sort Bar */}
-        <div className="md:hidden mb-4 flex gap-3">
+        <div className="lg:hidden mb-4 flex gap-3">
           {/* Sort Sheet */}
           <Sheet open={mobileSortOpen} onOpenChange={setMobileSortOpen}>
             <SheetTrigger asChild>
@@ -460,7 +460,7 @@ const ProductList = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Desktop Filters Sidebar */}
+          {/* Tablet/Desktop Filters Sidebar */}
           <aside className="hidden lg:block lg:col-span-1">
             <div className="space-y-3 sticky top-20">
               <FilterContent />
@@ -482,7 +482,7 @@ const ProductList = () => {
             {loading ? (
               <div className="space-y-4">
                 {/* Mobile: Vertical list skeleton */}
-                <div className="md:hidden space-y-4">
+                <div className="lg:hidden space-y-4">
                   {[...Array(6)].map((_, i) => (
                     <Card key={i} className="animate-pulse p-3 flex gap-3">
                       <div className="w-32 h-32 bg-muted rounded" />
@@ -493,8 +493,8 @@ const ProductList = () => {
                     </Card>
                   ))}
                 </div>
-                {/* Desktop: Grid skeleton */}
-                <div className="hidden md:grid grid-cols-2 xl:grid-cols-3 gap-5">
+                {/* Tablet/Desktop: Grid skeleton */}
+                <div className="hidden lg:grid grid-cols-2 xl:grid-cols-3 gap-5">
                   {[...Array(9)].map((_, i) => (
                     <Card key={i} className="h-[450px] animate-pulse bg-muted/50" />
                   ))}
@@ -503,15 +503,15 @@ const ProductList = () => {
             ) : filteredProducts.length > 0 ? (
               <>
                 {/* Mobile: Vertical list with horizontal cards */}
-                <div className="md:hidden space-y-3 animate-fade-in">
+                <div className="lg:hidden space-y-3 animate-fade-in">
                   {filteredProducts.map((product) => (
                     <MobileProductCard key={product.id} product={product} />
                   ))}
                 </div>
-                {/* Desktop: Grid layout */}
-                <div className="hidden md:grid grid-cols-2 xl:grid-cols-3 gap-5 animate-fade-in">
+                {/* Tablet/Desktop: Grid layout */}
+                <div className="hidden lg:grid grid-cols-2 xl:grid-cols-3 gap-5 animate-fade-in">
                   {filteredProducts.map((product) => (
-                    <ProductCard key={product.id} product={product} />
+                    <ProductCard key={product.id} product={product} showAddToCart={false} />
                   ))}
                 </div>
                 {filteredProducts.length > 12 && (
