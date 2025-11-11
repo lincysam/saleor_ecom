@@ -9,10 +9,12 @@ import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Filter, Star, Check, ArrowUpDown } from 'lucide-react';
+import { Filter, Star, Check, ArrowUpDown, Search } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter, SheetClose } from '@/components/ui/sheet';
+import { Input } from '@/components/ui/input';
 import AppBreadcrumbs from '@/components/AppBreadcrumbs';
+import { MobileProductCard } from '@/components/MobileProductCard';
 
 const ProductList = () => {
   const dispatch = useDispatch();
@@ -28,6 +30,8 @@ const ProductList = () => {
   const [showFilters, setShowFilters] = useState(true);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [mobileSortOpen, setMobileSortOpen] = useState(false);
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+  const [brandSearchQuery, setBrandSearchQuery] = useState('');
 
   const search = searchParams.get('q');
   
@@ -87,6 +91,9 @@ const ProductList = () => {
   // Filter and sort products
   const filteredProducts = products
     .filter(p => {
+      // Brand filter
+      const matchesBrand = selectedBrands.length === 0 || selectedBrands.includes(p.brand);
+
       // Price filter
       let matchesPrice = true;
       if (selectedPriceRange) {
@@ -134,7 +141,7 @@ const ProductList = () => {
         }
       }
       
-      return matchesPrice && matchesRating && matchesPrime && matchesDeals && matchesSearch && matchesCategory;
+      return matchesBrand && matchesPrice && matchesRating && matchesPrime && matchesDeals && matchesSearch && matchesCategory;
     })
     .sort((a, b) => {
       switch (sortBy) {
@@ -154,42 +161,51 @@ const ProductList = () => {
     setSelectedRating(0);
     setShowPrimeOnly(false);
     setShowDealsOnly(false);
+    setSelectedBrands([]);
+    setBrandSearchQuery('');
   };
+
+  // Get unique brands from products
+  const allBrands = Array.from(new Set(products.map(p => p.brand))).sort();
+  const filteredBrands = brandSearchQuery
+    ? allBrands.filter(brand => brand.toLowerCase().includes(brandSearchQuery.toLowerCase()))
+    : allBrands;
 
   // Reusable filter content component
   const FilterContent = () => (
     <div className="space-y-3">
-      {/* Deals & Discounts */}
+      {/* Brand Filter with Search */}
       <Card className="p-4 md:p-5 border-border/50 shadow-sm">
-        <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4 border-b pb-2">Deals & Discounts</h3>
-        <div className="space-y-2.5 md:space-y-3">
-          <div className="flex items-center space-x-2.5 md:space-x-3">
-            <Checkbox
-              id="deals"
-              checked={showDealsOnly}
-              onCheckedChange={(checked) => setShowDealsOnly(checked as boolean)}
+        <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4 border-b pb-2">Brand</h3>
+        <div className="space-y-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search Brand"
+              value={brandSearchQuery}
+              onChange={(e) => setBrandSearchQuery(e.target.value)}
+              className="pl-10"
             />
-            <Label htmlFor="deals" className="text-xs md:text-sm font-medium cursor-pointer hover:text-primary transition-colors">
-              🔥 Today's Deals
-            </Label>
           </div>
-        </div>
-      </Card>
-
-      {/* Eligibility */}
-      <Card className="p-4 md:p-5 border-border/50 shadow-sm">
-        <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4 border-b pb-2">Eligibility</h3>
-        <div className="space-y-2.5 md:space-y-3">
-          <div className="flex items-center space-x-2.5 md:space-x-3">
-            <Checkbox
-              id="prime"
-              checked={showPrimeOnly}
-              onCheckedChange={(checked) => setShowPrimeOnly(checked as boolean)}
-            />
-            <Label htmlFor="prime" className="text-xs md:text-sm font-medium cursor-pointer flex items-center gap-1.5 hover:text-primary transition-colors">
-              <span className="text-primary font-bold text-sm md:text-base">★</span>
-              <span className="text-primary font-bold">Premium</span> Eligible
-            </Label>
+          <div className="max-h-[200px] overflow-y-auto space-y-2">
+            {filteredBrands.map((brand) => (
+              <div key={brand} className="flex items-center space-x-2.5">
+                <Checkbox
+                  id={`brand-${brand}`}
+                  checked={selectedBrands.includes(brand)}
+                  onCheckedChange={(checked) => {
+                    if (checked) {
+                      setSelectedBrands([...selectedBrands, brand]);
+                    } else {
+                      setSelectedBrands(selectedBrands.filter(b => b !== brand));
+                    }
+                  }}
+                />
+                <Label htmlFor={`brand-${brand}`} className="text-sm cursor-pointer flex-1">
+                  {brand}
+                </Label>
+              </div>
+            ))}
           </div>
         </div>
       </Card>
@@ -242,6 +258,41 @@ const ProductList = () => {
           </div>
         </RadioGroup>
       </Card>
+
+      {/* Deals & Discounts */}
+      <Card className="p-4 md:p-5 border-border/50 shadow-sm">
+        <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4 border-b pb-2">Deals & Discounts</h3>
+        <div className="space-y-2.5 md:space-y-3">
+          <div className="flex items-center space-x-2.5 md:space-x-3">
+            <Checkbox
+              id="deals"
+              checked={showDealsOnly}
+              onCheckedChange={(checked) => setShowDealsOnly(checked as boolean)}
+            />
+            <Label htmlFor="deals" className="text-xs md:text-sm font-medium cursor-pointer hover:text-primary transition-colors">
+              🔥 Today's Deals
+            </Label>
+          </div>
+        </div>
+      </Card>
+
+      {/* Eligibility */}
+      <Card className="p-4 md:p-5 border-border/50 shadow-sm">
+        <h3 className="font-bold text-base md:text-lg mb-3 md:mb-4 border-b pb-2">Eligibility</h3>
+        <div className="space-y-2.5 md:space-y-3">
+          <div className="flex items-center space-x-2.5 md:space-x-3">
+            <Checkbox
+              id="prime"
+              checked={showPrimeOnly}
+              onCheckedChange={(checked) => setShowPrimeOnly(checked as boolean)}
+            />
+            <Label htmlFor="prime" className="text-xs md:text-sm font-medium cursor-pointer flex items-center gap-1.5 hover:text-primary transition-colors">
+              <span className="text-primary font-bold text-sm md:text-base">★</span>
+              <span className="text-primary font-bold">Premium</span> Eligible
+            </Label>
+          </div>
+        </div>
+      </Card>
     </div>
   );
 
@@ -289,7 +340,7 @@ const ProductList = () => {
               <p className="text-base text-muted-foreground">
                 <span className="font-semibold text-foreground">{filteredProducts.length}</span> {filteredProducts.length === 1 ? 'result' : 'results'}
               </p>
-              {(selectedPriceRange || selectedRating > 0 || showPrimeOnly || showDealsOnly) && (
+              {(selectedPriceRange || selectedRating > 0 || showPrimeOnly || showDealsOnly || selectedBrands.length > 0) && (
                 <Button
                   variant="link"
                   onClick={clearAllFilters}
@@ -372,9 +423,9 @@ const ProductList = () => {
               <Button variant="outline" className="flex-1 shadow-sm relative">
                 <Filter className="h-4 w-4 mr-2" />
                 Filter
-                {(selectedPriceRange || selectedRating > 0 || showPrimeOnly || showDealsOnly) && (
+                {(selectedPriceRange || selectedRating > 0 || showPrimeOnly || showDealsOnly || selectedBrands.length > 0) && (
                   <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-xs font-bold text-primary-foreground flex items-center justify-center">
-                    {[selectedPriceRange, selectedRating > 0, showPrimeOnly, showDealsOnly].filter(Boolean).length}
+                    {[selectedPriceRange, selectedRating > 0, showPrimeOnly, showDealsOnly, selectedBrands.length > 0].filter(Boolean).length}
                   </span>
                 )}
               </Button>
@@ -383,7 +434,7 @@ const ProductList = () => {
               <SheetHeader className="sticky top-0 bg-background pb-4 border-b z-10">
                 <div className="flex items-center justify-between">
                   <SheetTitle>Filters</SheetTitle>
-                  {(selectedPriceRange || selectedRating > 0 || showPrimeOnly || showDealsOnly) && (
+                  {(selectedPriceRange || selectedRating > 0 || showPrimeOnly || showDealsOnly || selectedBrands.length > 0) && (
                     <Button
                       variant="link"
                       onClick={clearAllFilters}
@@ -414,7 +465,7 @@ const ProductList = () => {
             <div className="space-y-3 sticky top-20">
               <FilterContent />
               {/* Clear Filters */}
-              {(selectedPriceRange || selectedRating > 0 || showPrimeOnly || showDealsOnly) && (
+              {(selectedPriceRange || selectedRating > 0 || showPrimeOnly || showDealsOnly || selectedBrands.length > 0) && (
                 <Button
                   variant="outline"
                   className="w-full shadow-sm hover:bg-destructive hover:text-destructive-foreground transition-colors"
@@ -429,14 +480,36 @@ const ProductList = () => {
           {/* Products Grid */}
           <div className="lg:col-span-3">
             {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                {[...Array(9)].map((_, i) => (
-                  <Card key={i} className="h-[450px] animate-pulse bg-muted/50" />
-                ))}
+              <div className="space-y-4">
+                {/* Mobile: Vertical list skeleton */}
+                <div className="md:hidden space-y-4">
+                  {[...Array(6)].map((_, i) => (
+                    <Card key={i} className="animate-pulse p-3 flex gap-3">
+                      <div className="w-32 h-32 bg-muted rounded" />
+                      <div className="flex-1 space-y-2">
+                        <div className="h-4 bg-muted rounded" />
+                        <div className="h-4 bg-muted rounded w-3/4" />
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+                {/* Desktop: Grid skeleton */}
+                <div className="hidden md:grid grid-cols-2 xl:grid-cols-3 gap-5">
+                  {[...Array(9)].map((_, i) => (
+                    <Card key={i} className="h-[450px] animate-pulse bg-muted/50" />
+                  ))}
+                </div>
               </div>
             ) : filteredProducts.length > 0 ? (
               <>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                {/* Mobile: Vertical list with horizontal cards */}
+                <div className="md:hidden space-y-3 animate-fade-in">
+                  {filteredProducts.map((product) => (
+                    <MobileProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+                {/* Desktop: Grid layout */}
+                <div className="hidden md:grid grid-cols-2 xl:grid-cols-3 gap-5 animate-fade-in">
                   {filteredProducts.map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}
