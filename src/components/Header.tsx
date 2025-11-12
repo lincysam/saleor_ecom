@@ -1,10 +1,19 @@
-import { Search, ShoppingCart, User, Menu, Heart } from 'lucide-react';
+import { Search, ShoppingCart, User, Menu, Heart, Gift, Package, LogOut, UserCircle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/redux/store';
 import { useState, useEffect } from 'react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { logout } from '@/redux/auth/auth.actions';
 
 interface HeaderProps {
   onMobileMenuToggle?: () => void;
@@ -12,10 +21,16 @@ interface HeaderProps {
 
 export const Header = ({ onMobileMenuToggle }: HeaderProps = {}) => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const { itemCount } = useSelector((state: RootState) => state.cart);
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
   const [searchQuery, setSearchQuery] = useState('');
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate('/');
+  };
 
   useEffect(() => {
     let timeoutId: NodeJS.Timeout;
@@ -131,10 +146,67 @@ export const Header = ({ onMobileMenuToggle }: HeaderProps = {}) => {
 
           {/* Actions */}
           <div className="flex items-center gap-1">
+            {/* Profile Dropdown - Desktop only */}
+            <div className="hidden md:block">
+              {isAuthenticated ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="text-secondary-foreground hover:text-primary hover:bg-secondary-foreground/5 transition-all"
+                    >
+                      <User className="h-5 w-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-48">
+                    <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">{user?.name || 'User'}</p>
+                        <p className="text-xs leading-none text-muted-foreground">{user?.email}</p>
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => navigate('/account')}>
+                      <UserCircle className="mr-2 h-4 w-4" />
+                      My Profile
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/orders')}>
+                      <Package className="mr-2 h-4 w-4" />
+                      Orders
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/wishlist')}>
+                      <Heart className="mr-2 h-4 w-4" />
+                      Wishlist
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/giftcards')}>
+                      <Gift className="mr-2 h-4 w-4" />
+                      Gift Cards
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout} className="text-destructive">
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Logout
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-secondary-foreground hover:text-primary hover:bg-secondary-foreground/5 transition-all"
+                  onClick={() => navigate('/auth')}
+                >
+                  <User className="h-5 w-5" />
+                </Button>
+              )}
+            </div>
+
+            {/* Mobile Profile Icon - Just redirects */}
             <Button
               variant="ghost"
               size="icon"
-              className="text-secondary-foreground hover:text-primary hover:bg-secondary-foreground/5 transition-all"
+              className="md:hidden text-secondary-foreground hover:text-primary hover:bg-secondary-foreground/5 transition-all"
               onClick={() => navigate(isAuthenticated ? '/account' : '/auth')}
             >
               <User className="h-5 w-5" />

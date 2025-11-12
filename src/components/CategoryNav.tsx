@@ -1,7 +1,8 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/redux/store';
 import { fetchCategoriesRequest } from '@/redux/product/product.actions';
+import { logout } from '@/redux/auth/auth.actions';
 import { useEffect, useState } from 'react';
 import {
   NavigationMenu,
@@ -12,9 +13,10 @@ import {
 } from '@/components/ui/navigation-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, Menu, ChevronDown } from 'lucide-react';
+import { ChevronRight, Menu, ChevronDown, User, Package, Heart, Gift, LogOut, Bell, CreditCard } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Separator } from '@/components/ui/separator';
 
 interface CategoryNavProps {
   mobileOpen?: boolean;
@@ -23,9 +25,22 @@ interface CategoryNavProps {
 
 export const CategoryNav = ({ mobileOpen = false, onMobileOpenChange }: CategoryNavProps = {}) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { categories } = useSelector((state: RootState) => state.product);
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
   const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
   const [expandedSubcategories, setExpandedSubcategories] = useState<string[]>([]);
+
+  const handleLogout = () => {
+    dispatch(logout());
+    onMobileOpenChange?.(false);
+    navigate('/');
+  };
+
+  const handleNavigation = (path: string) => {
+    navigate(path);
+    onMobileOpenChange?.(false);
+  };
 
   useEffect(() => {
     if (categories.length === 0) {
@@ -114,12 +129,77 @@ export const CategoryNav = ({ mobileOpen = false, onMobileOpenChange }: Category
   // Mobile Navigation Sheet
   const MobileNav = () => (
     <Sheet open={mobileOpen} onOpenChange={onMobileOpenChange}>
-      <SheetContent side="left" className="w-[85vw] max-w-sm p-0 overflow-y-auto">
-        <SheetHeader className="sticky top-0 z-10 bg-background border-b px-4 py-3.5">
-          <SheetTitle className="text-lg font-semibold text-left">All Categories</SheetTitle>
-        </SheetHeader>
-        <div className="py-1">
-          {categories.map((category) => {
+      <SheetContent side="left" className="w-[85vw] max-w-sm p-0 flex flex-col">
+        {/* User Profile Section */}
+        <div className="bg-primary text-primary-foreground px-4 py-6">
+          {isAuthenticated ? (
+            <div>
+              <div className="flex items-center gap-3 mb-3">
+                <div className="h-12 w-12 rounded-full bg-primary-foreground/20 flex items-center justify-center">
+                  <User className="h-6 w-6" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-base truncate">{user?.name || 'User'}</p>
+                  <p className="text-xs opacity-90 truncate">{user?.email}</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <p className="text-sm mb-2">Welcome to ShopHub</p>
+              <Button 
+                variant="secondary" 
+                size="sm" 
+                className="w-full"
+                onClick={() => handleNavigation('/auth')}
+              >
+                Login / Signup
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Menu Items */}
+        <div className="border-b">
+          <div className="py-1">
+            <button
+              onClick={() => handleNavigation('/orders')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <Package className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm font-medium">Orders</span>
+            </button>
+            <button
+              onClick={() => handleNavigation('/wishlist')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <Heart className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm font-medium">Wishlist</span>
+            </button>
+            <button
+              onClick={() => handleNavigation('/giftcards')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <Gift className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm font-medium">Gift Cards</span>
+            </button>
+            <button
+              onClick={() => handleNavigation('/notifications')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <Bell className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm font-medium">Notifications</span>
+            </button>
+          </div>
+        </div>
+
+        {/* All Categories Section */}
+        <div className="flex-1 overflow-y-auto">
+          <div className="sticky top-0 bg-background border-b px-4 py-3 z-10">
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase">All Categories</h3>
+          </div>
+          <div className="py-1">
+            {categories.map((category) => {
             const catExpanded = expandedCategories.includes(category.id);
             const hasSubcategories = category.subcategories && category.subcategories.length > 0;
 
@@ -208,7 +288,22 @@ export const CategoryNav = ({ mobileOpen = false, onMobileOpenChange }: Category
               </div>
             );
           })}
+          </div>
         </div>
+
+        {/* Logout Button - Only show if authenticated */}
+        {isAuthenticated && (
+          <div className="border-t p-4">
+            <Button
+              variant="outline"
+              className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
+              onClick={handleLogout}
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              Logout
+            </Button>
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   );
