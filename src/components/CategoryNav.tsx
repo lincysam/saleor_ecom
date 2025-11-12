@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/navigation-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, Menu, ChevronDown, User, Package, Heart, Gift, LogOut, Bell, CreditCard } from 'lucide-react';
+import { ChevronRight, Menu, ChevronDown, User, Package, Heart, Gift, LogOut, Bell, CreditCard, Zap, Crown, Tag, ShoppingCart, HelpCircle, FileText, Globe, Store, Ticket } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Separator } from '@/components/ui/separator';
@@ -133,177 +133,264 @@ export const CategoryNav = ({ mobileOpen = false, onMobileOpenChange }: Category
         {/* User Profile Section */}
         <div className="bg-primary text-primary-foreground px-4 py-6">
           {isAuthenticated ? (
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="h-12 w-12 rounded-full bg-primary-foreground/20 flex items-center justify-center">
-                  <User className="h-6 w-6" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-base truncate">{user?.name || 'User'}</p>
-                  <p className="text-xs opacity-90 truncate">{user?.email}</p>
-                </div>
+            <div className="flex items-center gap-3">
+              <div className="h-14 w-14 rounded-full bg-primary-foreground/20 flex items-center justify-center">
+                <User className="h-7 w-7" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-base truncate">{user?.name || 'User'}</p>
+                <p className="text-xs opacity-90 truncate">{user?.email}</p>
               </div>
             </div>
           ) : (
-            <div>
-              <p className="text-sm mb-2">Welcome to ShopHub</p>
+            <div className="flex items-center gap-3">
+              <User className="h-6 w-6" />
               <Button 
                 variant="secondary" 
-                size="sm" 
-                className="w-full"
+                size="sm"
                 onClick={() => handleNavigation('/auth')}
               >
-                Login / Signup
+                Login & Signup
               </Button>
             </div>
           )}
         </div>
 
-        {/* Menu Items */}
-        <div className="border-b">
-          <div className="py-1">
+        <ScrollArea className="flex-1">
+          {/* Feature Zones */}
+          <div className="border-b">
+            <button
+              onClick={() => handleNavigation('/supercoin')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <Zap className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm">SuperCoin Zone</span>
+            </button>
+            <button
+              onClick={() => handleNavigation('/plus')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <Crown className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm">ShopHub Plus Zone</span>
+            </button>
+          </div>
+
+          {/* All Categories Section */}
+          <Collapsible defaultOpen={false}>
+            <CollapsibleTrigger className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors border-b">
+              <div className="flex items-center gap-3">
+                <Menu className="h-5 w-5 text-muted-foreground" />
+                <span className="text-sm font-medium">All Categories</span>
+              </div>
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="bg-muted/20">
+                {categories.map((category) => {
+                  const catExpanded = expandedCategories.includes(category.id);
+                  const hasSubcategories = category.subcategories && category.subcategories.length > 0;
+
+                  return (
+                    <div key={category.id} className="border-b border-border/30 last:border-0">
+                      <Collapsible open={catExpanded} onOpenChange={() => toggleCategory(category.id)}>
+                        <div className="flex items-center">
+                          {hasSubcategories ? (
+                            <CollapsibleTrigger className="flex-1 flex items-center justify-between px-4 py-3 hover:bg-muted/30 active:bg-muted/50 transition-colors text-left">
+                              <span className="text-sm text-foreground">{category.name}</span>
+                              <ChevronRight
+                                className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${
+                                  catExpanded ? 'rotate-90' : ''
+                                }`}
+                              />
+                            </CollapsibleTrigger>
+                          ) : (
+                            <Link
+                              to={`/category/${category.id}`}
+                              className="flex-1 px-4 py-3 hover:bg-muted/30 active:bg-muted/50 transition-colors block"
+                              onClick={() => onMobileOpenChange?.(false)}
+                            >
+                              <span className="text-sm text-foreground">{category.name}</span>
+                            </Link>
+                          )}
+                        </div>
+
+                        {hasSubcategories && (
+                          <CollapsibleContent>
+                            <div className="bg-muted/30">
+                              {category.subcategories!.map((sub) => {
+                                const subExpanded = expandedSubcategories.includes(sub.id);
+                                const hasSubSubcategories = sub.subcategories && sub.subcategories.length > 0;
+
+                                return (
+                                  <div key={sub.id}>
+                                    <Collapsible
+                                      open={subExpanded}
+                                      onOpenChange={() => toggleSubcategory(sub.id)}
+                                    >
+                                      <div className="flex items-center border-t border-border/20">
+                                        {hasSubSubcategories ? (
+                                          <CollapsibleTrigger className="flex-1 flex items-center justify-between pl-8 pr-4 py-2.5 hover:bg-muted/30 active:bg-muted/50 transition-colors text-left">
+                                            <span className="text-sm text-foreground/90">{sub.name}</span>
+                                            <ChevronRight
+                                              className={`h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 ${
+                                                subExpanded ? 'rotate-90' : ''
+                                              }`}
+                                            />
+                                          </CollapsibleTrigger>
+                                        ) : (
+                                          <Link
+                                            to={`/category/${category.id}/${sub.id}`}
+                                            className="flex-1 pl-8 pr-4 py-2.5 hover:bg-muted/30 active:bg-muted/50 transition-colors block"
+                                            onClick={() => onMobileOpenChange?.(false)}
+                                          >
+                                            <span className="text-sm text-foreground/90">{sub.name}</span>
+                                          </Link>
+                                        )}
+                                      </div>
+
+                                      {hasSubSubcategories && (
+                                        <CollapsibleContent>
+                                          <div className="bg-muted/40">
+                                            {sub.subcategories!.map((subsub) => (
+                                              <Link
+                                                key={subsub.id}
+                                                to={`/category/${category.id}/${sub.id}/${subsub.id}`}
+                                                className="block pl-12 pr-4 py-2 hover:bg-muted/50 active:bg-muted/60 transition-colors border-t border-border/20"
+                                                onClick={() => onMobileOpenChange?.(false)}
+                                              >
+                                                <span className="text-xs text-foreground/80">{subsub.name}</span>
+                                              </Link>
+                                            ))}
+                                          </div>
+                                        </CollapsibleContent>
+                                      )}
+                                    </Collapsible>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </CollapsibleContent>
+                        )}
+                      </Collapsible>
+                    </div>
+                  );
+                })}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+
+          {/* More Options */}
+          <div className="border-b">
+            <button
+              onClick={() => handleNavigation('/more')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <ChevronRight className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm">More on ShopHub</span>
+            </button>
+            <button
+              onClick={() => handleNavigation('/language')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <Globe className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm">Choose Language</span>
+            </button>
+            <button
+              onClick={() => handleNavigation('/offers')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <Tag className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm">Offer Zone</span>
+            </button>
+            <button
+              onClick={() => handleNavigation('/sell')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <Store className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm">Sell on ShopHub</span>
+            </button>
+          </div>
+
+          {/* User Actions */}
+          <div className="border-b">
             <button
               onClick={() => handleNavigation('/orders')}
               className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
             >
               <Package className="h-5 w-5 text-muted-foreground" />
-              <span className="text-sm font-medium">Orders</span>
+              <span className="text-sm">My Orders</span>
+            </button>
+            <button
+              onClick={() => handleNavigation('/coupons')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <Ticket className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm">Coupons</span>
+            </button>
+            <button
+              onClick={() => handleNavigation('/cart')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <ShoppingCart className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm">My Cart</span>
             </button>
             <button
               onClick={() => handleNavigation('/wishlist')}
               className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
             >
               <Heart className="h-5 w-5 text-muted-foreground" />
-              <span className="text-sm font-medium">Wishlist</span>
+              <span className="text-sm">My Wishlist</span>
             </button>
-            <button
-              onClick={() => handleNavigation('/giftcards')}
-              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
-            >
-              <Gift className="h-5 w-5 text-muted-foreground" />
-              <span className="text-sm font-medium">Gift Cards</span>
-            </button>
+            {isAuthenticated && (
+              <button
+                onClick={() => handleNavigation('/profile')}
+                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+              >
+                <User className="h-5 w-5 text-muted-foreground" />
+                <span className="text-sm">My Account</span>
+              </button>
+            )}
             <button
               onClick={() => handleNavigation('/notifications')}
               className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
             >
               <Bell className="h-5 w-5 text-muted-foreground" />
-              <span className="text-sm font-medium">Notifications</span>
+              <span className="text-sm">My Notifications</span>
             </button>
           </div>
-        </div>
 
-        {/* All Categories Section */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="sticky top-0 bg-background border-b px-4 py-3 z-10">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase">All Categories</h3>
-          </div>
-          <div className="py-1">
-            {categories.map((category) => {
-            const catExpanded = expandedCategories.includes(category.id);
-            const hasSubcategories = category.subcategories && category.subcategories.length > 0;
-
-            return (
-              <div key={category.id} className="border-b border-border/30 last:border-0">
-                <Collapsible open={catExpanded} onOpenChange={() => toggleCategory(category.id)}>
-                  <div className="flex items-center">
-                    {hasSubcategories ? (
-                      <CollapsibleTrigger className="flex-1 flex items-center justify-between px-4 py-3.5 hover:bg-muted/30 active:bg-muted/50 transition-colors text-left">
-                        <span className="font-medium text-sm text-foreground">{category.name}</span>
-                        <ChevronRight
-                          className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${
-                            catExpanded ? 'rotate-90' : ''
-                          }`}
-                        />
-                      </CollapsibleTrigger>
-                    ) : (
-                      <Link
-                        to={`/category/${category.id}`}
-                        className="flex-1 px-4 py-3.5 hover:bg-muted/30 active:bg-muted/50 transition-colors block"
-                        onClick={() => onMobileOpenChange?.(false)}
-                      >
-                        <span className="font-medium text-sm text-foreground">{category.name}</span>
-                      </Link>
-                    )}
-                  </div>
-
-                  {hasSubcategories && (
-                    <CollapsibleContent>
-                      <div className="bg-muted/20">
-                        {category.subcategories!.map((sub) => {
-                          const subExpanded = expandedSubcategories.includes(sub.id);
-                          const hasSubSubcategories = sub.subcategories && sub.subcategories.length > 0;
-
-                          return (
-                            <div key={sub.id}>
-                              <Collapsible
-                                open={subExpanded}
-                                onOpenChange={() => toggleSubcategory(sub.id)}
-                              >
-                                <div className="flex items-center border-t border-border/20">
-                                  {hasSubSubcategories ? (
-                                    <CollapsibleTrigger className="flex-1 flex items-center justify-between pl-8 pr-4 py-3 hover:bg-muted/30 active:bg-muted/50 transition-colors text-left">
-                                      <span className="text-sm text-foreground/90">{sub.name}</span>
-                                      <ChevronRight
-                                        className={`h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 ${
-                                          subExpanded ? 'rotate-90' : ''
-                                        }`}
-                                      />
-                                    </CollapsibleTrigger>
-                                  ) : (
-                                    <Link
-                                      to={`/category/${category.id}/${sub.id}`}
-                                      className="flex-1 pl-8 pr-4 py-3 hover:bg-muted/30 active:bg-muted/50 transition-colors block"
-                                      onClick={() => onMobileOpenChange?.(false)}
-                                    >
-                                      <span className="text-sm text-foreground/90">{sub.name}</span>
-                                    </Link>
-                                  )}
-                                </div>
-
-                                {hasSubSubcategories && (
-                                  <CollapsibleContent>
-                                    <div className="bg-muted/30">
-                                      {sub.subcategories!.map((subsub) => (
-                                        <Link
-                                          key={subsub.id}
-                                          to={`/category/${category.id}/${sub.id}/${subsub.id}`}
-                                          className="block pl-12 pr-4 py-2.5 hover:bg-muted/40 active:bg-muted/60 transition-colors border-t border-border/20"
-                                          onClick={() => onMobileOpenChange?.(false)}
-                                        >
-                                          <span className="text-sm text-foreground/80">{subsub.name}</span>
-                                        </Link>
-                                      ))}
-                                    </div>
-                                  </CollapsibleContent>
-                                )}
-                              </Collapsible>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </CollapsibleContent>
-                  )}
-                </Collapsible>
-              </div>
-            );
-          })}
-          </div>
-        </div>
-
-        {/* Logout Button - Only show if authenticated */}
-        {isAuthenticated && (
-          <div className="border-t p-4">
-            <Button
-              variant="outline"
-              className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
-              onClick={handleLogout}
+          {/* Help & Legal */}
+          <div className="border-b">
+            <button
+              onClick={() => handleNavigation('/help')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
             >
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
-            </Button>
+              <HelpCircle className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm">Help Centre</span>
+            </button>
+            <button
+              onClick={() => handleNavigation('/legal')}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/50 transition-colors text-left"
+            >
+              <FileText className="h-5 w-5 text-muted-foreground" />
+              <span className="text-sm">Legal</span>
+            </button>
           </div>
-        )}
+
+          {/* Logout Button */}
+          {isAuthenticated && (
+            <div className="p-4">
+              <Button
+                variant="outline"
+                className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10"
+                onClick={handleLogout}
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                Logout
+              </Button>
+            </div>
+          )}
+        </ScrollArea>
       </SheetContent>
     </Sheet>
   );
