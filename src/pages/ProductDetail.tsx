@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Star, Heart, ShoppingCart, Truck, Shield, RotateCcw, ChevronLeft } from 'lucide-react';
+import { Star, Heart, ShoppingCart, Truck, Shield, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import AppBreadcrumbs from '@/components/AppBreadcrumbs';
 
@@ -118,23 +118,24 @@ const ProductDetail = () => {
         {/* Breadcrumb - Hidden on mobile */}
         <AppBreadcrumbs items={breadcrumbItems} className="hidden md:block mb-6" />
 
-        {/* Back Button - Hidden on mobile */}
-        <Button variant="ghost" asChild className="hidden md:inline-flex mb-6">
-          <Link to="/products">
-            <ChevronLeft className="h-4 w-4 mr-2" />
-            Back to Products
-          </Link>
-        </Button>
-
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-12">
           {/* Product Image */}
           <div>
             <div className="relative aspect-square rounded-lg overflow-hidden bg-muted">
               {productDetail.discount && (
-                <Badge className="absolute top-4 right-4 z-10 bg-destructive">
+                <Badge className="absolute top-4 left-4 z-10 bg-destructive">
                   -{productDetail.discount}% OFF
                 </Badge>
               )}
+              {/* Wishlist Heart Icon - Top Right */}
+              <Button
+                size="icon"
+                variant="outline"
+                onClick={handleToggleWishlist}
+                className={`absolute top-4 right-4 z-10 h-10 w-10 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background ${isInWishlist ? 'text-destructive' : ''}`}
+              >
+                <Heart className={`h-5 w-5 ${isInWishlist ? 'fill-current' : ''}`} />
+              </Button>
               <img
                 src={imageSrc}
                 alt={productDetail.name}
@@ -183,31 +184,20 @@ const ProductDetail = () => {
               </div>
 
               {/* Actions */}
-              <div className="flex flex-col sm:flex-row gap-3 md:gap-4 mb-6 md:mb-8">
-                <div className="flex gap-3 md:gap-4 flex-1">
-                  <Button
-                    size="lg"
-                    className="flex-1 h-11 md:h-12 text-sm md:text-base"
-                    onClick={handleAddToCart}
-                    disabled={!productDetail.inStock}
-                  >
-                    <ShoppingCart className="mr-2 h-4 md:h-5 w-4 md:w-5" />
-                    <span className="hidden sm:inline">Add to Cart</span>
-                    <span className="sm:hidden">Add</span>
-                  </Button>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    onClick={handleToggleWishlist}
-                    className={`h-11 md:h-12 px-4 md:px-6 ${isInWishlist ? 'text-destructive' : ''}`}
-                  >
-                    <Heart className={`h-4 md:h-5 w-4 md:w-5 ${isInWishlist ? 'fill-current' : ''}`} />
-                  </Button>
-                </div>
+              <div className="flex gap-3 md:gap-4 mb-6 md:mb-8">
+                <Button
+                  size="lg"
+                  className="flex-1 h-12 md:h-14 text-sm md:text-base font-semibold"
+                  onClick={handleAddToCart}
+                  disabled={!productDetail.inStock}
+                >
+                  <ShoppingCart className="mr-2 h-5 w-5" />
+                  Add to Cart
+                </Button>
                 <Button
                   size="lg"
                   variant="default"
-                  className="h-11 md:h-12 text-sm md:text-base bg-accent hover:bg-accent/90 text-accent-foreground font-bold sm:min-w-[140px]"
+                  className="flex-1 h-12 md:h-14 text-sm md:text-base bg-accent hover:bg-accent/90 text-accent-foreground font-semibold"
                   onClick={handleBuyNow}
                   disabled={!productDetail.inStock}
                 >
