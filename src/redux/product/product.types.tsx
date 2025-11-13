@@ -44,7 +44,9 @@ export interface Review {
 export interface Category {
   id: string;
   name: string;
+  slug?: string;
   icon?: string;
+  image?: string;
   subcategories?: Category[];
 }
 

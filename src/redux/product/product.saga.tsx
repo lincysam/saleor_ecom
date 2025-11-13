@@ -1,54 +1,128 @@
 import { call, put, takeLatest } from 'redux-saga/effects';
-import axios from 'axios';
 import * as types from './product.types';
 import * as actions from './product.actions';
-import { mockProducts, mockCategories } from '@/data/mockData';
+import apolloClient from '@/lib/apolloClient';
+import { 
+  GET_PRODUCTS, 
+  GET_PRODUCT_DETAIL, 
+  GET_CATEGORIES, 
+  SEARCH_PRODUCTS 
+} from '@/graphql/product.queries';
+import type { Product, Category } from './product.types';
 
-const API_URL = '/api/products';
+const SALEOR_CHANNEL = 'default-channel';
+
+// Transform Saleor product to app format
+function transformSaleorProduct(saleorProduct: any): Product {
+  return {
+    id: saleorProduct.id,
+    name: saleorProduct.name,
+    description: saleorProduct.description || '',
+    price: saleorProduct.pricing?.priceRange?.start?.gross?.amount || 0,
+    image: saleorProduct.thumbnail?.url || '',
+    category: saleorProduct.category?.name || '',
+    rating: saleorProduct.rating || 0,
+    reviewCount: 0,
+    features: [],
+    inStock: saleorProduct.isAvailable !== false,
+    brand: '',
+    discount: 0,
+  };
+}
+
+// Transform Saleor category to app format
+function transformSaleorCategory(saleorCategory: any): Category {
+  return {
+    id: saleorCategory.id,
+    name: saleorCategory.name,
+    slug: saleorCategory.slug,
+    subcategories: saleorCategory.children?.edges?.map((edge: any) => 
+      transformSaleorCategory(edge.node)
+    ) || [],
+  };
+}
 
 function* fetchProductsSaga(action: ReturnType<typeof actions.fetchProductsRequest>): Generator<any, void, any> {
   try {
-    // Using mock data for now - replace with actual Django API call
-    // const response = yield call(axios.get, `${API_URL}`, { params: action.payload });
-    yield put(actions.fetchProductsSuccess(mockProducts));
+    const { data } = yield call([apolloClient, 'query'], {
+      query: GET_PRODUCTS,
+      variables: {
+        first: 50,
+        channel: SALEOR_CHANNEL,
+        filter: action.payload,
+      },
+    });
+
+    const products = data.products.edges.map((edge: any) => 
+      transformSaleorProduct(edge.node)
+    );
+
+    yield put(actions.fetchProductsSuccess(products));
   } catch (error: any) {
-    yield put(actions.fetchProductsFailure(error.response?.data?.message || 'Failed to fetch products'));
+    yield put(actions.fetchProductsFailure(error.message || 'Failed to fetch products'));
   }
 }
 
 function* fetchProductDetailSaga(action: ReturnType<typeof actions.fetchProductDetailRequest>): Generator<any, void, any> {
   try {
-    // const response = yield call(axios.get, `${API_URL}/${action.payload}`);
-    const product = mockProducts.find(p => p.id === action.payload);
-    if (product) {
-      yield put(actions.fetchProductDetailSuccess(product));
-    } else {
+    const { data } = yield call([apolloClient, 'query'], {
+      query: GET_PRODUCT_DETAIL,
+      variables: {
+        id: action.payload,
+        channel: SALEOR_CHANNEL,
+      },
+    });
+
+    if (!data.product) {
       yield put(actions.fetchProductDetailFailure('Product not found'));
+      return;
     }
+
+    const product = transformSaleorProduct(data.product);
+    yield put(actions.fetchProductDetailSuccess(product));
   } catch (error: any) {
-    yield put(actions.fetchProductDetailFailure(error.response?.data?.message || 'Failed to fetch product details'));
+    yield put(actions.fetchProductDetailFailure(error.message || 'Failed to fetch product details'));
   }
 }
 
 function* fetchCategoriesSaga(): Generator<any, void, any> {
   try {
-    // const response = yield call(axios.get, `${API_URL}/categories`);
-    yield put(actions.fetchCategoriesSuccess(mockCategories));
+    const { data } = yield call([apolloClient, 'query'], {
+      query: GET_CATEGORIES,
+      variables: {
+        first: 50,
+        channel: SALEOR_CHANNEL,
+      },
+    });
+
+    const categories = data.categories.edges.map((edge: any) => 
+      transformSaleorCategory(edge.node)
+    );
+
+    yield put(actions.fetchCategoriesSuccess(categories));
   } catch (error: any) {
-    yield put(actions.fetchCategoriesFailure(error.response?.data?.message || 'Failed to fetch categories'));
+    yield put(actions.fetchCategoriesFailure(error.message || 'Failed to fetch categories'));
   }
 }
 
 function* searchProductsSaga(action: ReturnType<typeof actions.searchProductsRequest>): Generator<any, void, any> {
   try {
-    // const response = yield call(axios.get, `${API_URL}/search`, { params: { q: action.payload } });
-    const filtered = mockProducts.filter(p => 
-      p.name.toLowerCase().includes(action.payload.toLowerCase()) ||
-      p.category.toLowerCase().includes(action.payload.toLowerCase())
+    const { data } = yield call([apolloClient, 'query'], {
+      query: SEARCH_PRODUCTS,
+      variables: {
+        search: action.payload,
+        channel: SALEOR_CHANNEL,
+        first: 50,
+      },
+    });
+
+    const products = data.products.edges.map((edge: any) => 
+      transformSaleorProduct(edge.node)
     );
-    yield put(actions.searchProductsSuccess(filtered));
+
+    yield put(actions.searchProductsSuccess(products));
   } catch (error: any) {
-    yield put(actions.searchProductsFailure(error.response?.data?.message || 'Search failed'));
+    yield put(actions.searchProductsFailure(error.message || 'Search failed'));
   }
 }
 
