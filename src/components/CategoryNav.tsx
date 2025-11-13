@@ -17,6 +17,7 @@ import { ChevronRight, Menu, ChevronDown, User, Package, Heart, Gift, LogOut, Be
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Separator } from '@/components/ui/separator';
+import { AllCategoriesView } from './AllCategoriesView';
 
 interface CategoryNavProps {
   mobileOpen?: boolean;
@@ -30,6 +31,7 @@ export const CategoryNav = ({ mobileOpen = false, onMobileOpenChange }: Category
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
   const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
   const [expandedSubcategories, setExpandedSubcategories] = useState<string[]>([]);
+  const [allCategoriesOpen, setAllCategoriesOpen] = useState(false);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -176,108 +178,18 @@ export const CategoryNav = ({ mobileOpen = false, onMobileOpenChange }: Category
           </div>
 
           {/* All Categories Section */}
-          <Collapsible defaultOpen={false}>
-            <CollapsibleTrigger className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors border-b">
+          <div className="border-b">
+            <button
+              onClick={() => setAllCategoriesOpen(true)}
+              className="w-full flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors"
+            >
               <div className="flex items-center gap-3">
                 <Menu className="h-5 w-5 text-muted-foreground" />
                 <span className="text-sm font-medium">All Categories</span>
               </div>
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <div className="bg-muted/20">
-                {categories.map((category) => {
-                  const catExpanded = expandedCategories.includes(category.id);
-                  const hasSubcategories = category.subcategories && category.subcategories.length > 0;
-
-                  return (
-                    <div key={category.id} className="border-b border-border/30 last:border-0">
-                      <Collapsible open={catExpanded} onOpenChange={() => toggleCategory(category.id)}>
-                        <div className="flex items-center">
-                          {hasSubcategories ? (
-                            <CollapsibleTrigger className="flex-1 flex items-center justify-between px-4 py-3 hover:bg-muted/30 active:bg-muted/50 transition-colors text-left">
-                              <span className="text-sm text-foreground">{category.name}</span>
-                              <ChevronRight
-                                className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${
-                                  catExpanded ? 'rotate-90' : ''
-                                }`}
-                              />
-                            </CollapsibleTrigger>
-                          ) : (
-                            <Link
-                              to={`/category/${category.id}`}
-                              className="flex-1 px-4 py-3 hover:bg-muted/30 active:bg-muted/50 transition-colors block"
-                              onClick={() => onMobileOpenChange?.(false)}
-                            >
-                              <span className="text-sm text-foreground">{category.name}</span>
-                            </Link>
-                          )}
-                        </div>
-
-                        {hasSubcategories && (
-                          <CollapsibleContent>
-                            <div className="bg-muted/30">
-                              {category.subcategories!.map((sub) => {
-                                const subExpanded = expandedSubcategories.includes(sub.id);
-                                const hasSubSubcategories = sub.subcategories && sub.subcategories.length > 0;
-
-                                return (
-                                  <div key={sub.id}>
-                                    <Collapsible
-                                      open={subExpanded}
-                                      onOpenChange={() => toggleSubcategory(sub.id)}
-                                    >
-                                      <div className="flex items-center border-t border-border/20">
-                                        {hasSubSubcategories ? (
-                                          <CollapsibleTrigger className="flex-1 flex items-center justify-between pl-8 pr-4 py-2.5 hover:bg-muted/30 active:bg-muted/50 transition-colors text-left">
-                                            <span className="text-sm text-foreground/90">{sub.name}</span>
-                                            <ChevronRight
-                                              className={`h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 ${
-                                                subExpanded ? 'rotate-90' : ''
-                                              }`}
-                                            />
-                                          </CollapsibleTrigger>
-                                        ) : (
-                                          <Link
-                                            to={`/category/${category.id}/${sub.id}`}
-                                            className="flex-1 pl-8 pr-4 py-2.5 hover:bg-muted/30 active:bg-muted/50 transition-colors block"
-                                            onClick={() => onMobileOpenChange?.(false)}
-                                          >
-                                            <span className="text-sm text-foreground/90">{sub.name}</span>
-                                          </Link>
-                                        )}
-                                      </div>
-
-                                      {hasSubSubcategories && (
-                                        <CollapsibleContent>
-                                          <div className="bg-muted/40">
-                                            {sub.subcategories!.map((subsub) => (
-                                              <Link
-                                                key={subsub.id}
-                                                to={`/category/${category.id}/${sub.id}/${subsub.id}`}
-                                                className="block pl-12 pr-4 py-2 hover:bg-muted/50 active:bg-muted/60 transition-colors border-t border-border/20"
-                                                onClick={() => onMobileOpenChange?.(false)}
-                                              >
-                                                <span className="text-xs text-foreground/80">{subsub.name}</span>
-                                              </Link>
-                                            ))}
-                                          </div>
-                                        </CollapsibleContent>
-                                      )}
-                                    </Collapsible>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </CollapsibleContent>
-                        )}
-                      </Collapsible>
-                    </div>
-                  );
-                })}
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
+              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+            </button>
+          </div>
 
           {/* More Options */}
           <div className="border-b">
@@ -399,6 +311,11 @@ export const CategoryNav = ({ mobileOpen = false, onMobileOpenChange }: Category
     <>
       <DesktopNav />
       <MobileNav />
+      <AllCategoriesView 
+        open={allCategoriesOpen} 
+        onOpenChange={setAllCategoriesOpen}
+        categories={categories}
+      />
     </>
   );
 };
