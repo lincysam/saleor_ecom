@@ -82,3 +82,41 @@ export const PASSWORD_RESET_REQUEST = gql`
     }
   }
 `;
+
+export const CONFIRM_ACCOUNT = gql`
+  mutation ConfirmAccount($email: String!, $token: String!) {
+    confirmAccount(email: $email, token: $token) {
+      user {
+        id
+        email
+        isActive
+        firstName
+        lastName
+      }
+      errors {
+        field
+        message
+        code
+      }
+    }
+  }
+`;
+
+export const SET_PASSWORD = gql`
+  mutation SetPassword($token: String!, $email: String!, $password: String!) {
+    setPassword(token: $token, email: $email, password: $password) {
+      user {
+        id
+        email
+        isActive
+        firstName
+        lastName
+      }
+      errors {
+        field
+        message
+        code
+      }
+    }
+  }
+`;

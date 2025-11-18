@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { RootState } from '@/redux/store';
@@ -14,16 +14,18 @@ import { toast } from 'sonner';
 const Auth = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { loading, error, isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { loading, error, isAuthenticated, requiresConfirmation } = useSelector((state: RootState) => state.auth);
 
   const [loginData, setLoginData] = useState({ email: '', password: '' });
   const [signupData, setSignupData] = useState({ name: '', email: '', password: '', confirmPassword: '' });
   const [resetEmail, setResetEmail] = useState('');
 
   // Redirect if already authenticated
-  if (isAuthenticated) {
-    navigate('/');
-  }
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/');
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,10 +34,14 @@ const Auth = () => {
       return;
     }
     dispatch(loginRequest(loginData));
-    // Simulate successful login for demo
-    toast.success('Welcome back! (Demo mode)');
-    setTimeout(() => navigate('/'), 1000);
   };
+
+  useEffect(() => {
+    if (isAuthenticated && !loading) {
+      toast.success('Welcome back!');
+      navigate('/');
+    }
+  }, [isAuthenticated, loading, navigate]);
 
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,10 +58,13 @@ const Auth = () => {
       return;
     }
     dispatch(signupRequest(signupData));
-    // Simulate successful signup for demo
-    toast.success('Account created successfully! (Demo mode)');
-    setTimeout(() => navigate('/'), 1000);
   };
+
+  useEffect(() => {
+    if (requiresConfirmation && !loading) {
+      toast.success('Account created! Please check your email to confirm your account.');
+    }
+  }, [requiresConfirmation, loading]);
 
   const handlePasswordReset = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +73,7 @@ const Auth = () => {
       return;
     }
     dispatch(passwordResetRequest(resetEmail));
-    toast.success('Password reset link sent! (Demo mode)');
+    toast.success('Password reset link sent! Please check your email.');
     setResetEmail('');
   };
 
