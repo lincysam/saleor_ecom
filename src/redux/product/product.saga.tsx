@@ -8,6 +8,7 @@ import {
   GET_CATEGORIES, 
   SEARCH_PRODUCTS 
 } from '@/graphql/product.queries';
+import { mockProducts, mockCategories } from '@/data/mockData';
 import type { Product, Category } from './product.types';
 
 const SALEOR_CHANNEL = 'default-channel';
@@ -59,7 +60,9 @@ function* fetchProductsSaga(action: ReturnType<typeof actions.fetchProductsReque
 
     yield put(actions.fetchProductsSuccess(products));
   } catch (error: any) {
-    yield put(actions.fetchProductsFailure(error.message || 'Failed to fetch products'));
+    console.warn('API fetch failed, using mock data:', error.message);
+    // Fallback to mock data when API is not available
+    yield put(actions.fetchProductsSuccess(mockProducts));
   }
 }
 
@@ -81,7 +84,14 @@ function* fetchProductDetailSaga(action: ReturnType<typeof actions.fetchProductD
     const product = transformSaleorProduct(data.product);
     yield put(actions.fetchProductDetailSuccess(product));
   } catch (error: any) {
-    yield put(actions.fetchProductDetailFailure(error.message || 'Failed to fetch product details'));
+    console.warn('API fetch failed, using mock data:', error.message);
+    // Fallback to mock data when API is not available
+    const product = mockProducts.find(p => p.id === action.payload);
+    if (product) {
+      yield put(actions.fetchProductDetailSuccess(product));
+    } else {
+      yield put(actions.fetchProductDetailFailure('Product not found'));
+    }
   }
 }
 
@@ -101,7 +111,9 @@ function* fetchCategoriesSaga(): Generator<any, void, any> {
 
     yield put(actions.fetchCategoriesSuccess(categories));
   } catch (error: any) {
-    yield put(actions.fetchCategoriesFailure(error.message || 'Failed to fetch categories'));
+    console.warn('API fetch failed, using mock data:', error.message);
+    // Fallback to mock data when API is not available
+    yield put(actions.fetchCategoriesSuccess(mockCategories));
   }
 }
 
@@ -122,7 +134,14 @@ function* searchProductsSaga(action: ReturnType<typeof actions.searchProductsReq
 
     yield put(actions.searchProductsSuccess(products));
   } catch (error: any) {
-    yield put(actions.searchProductsFailure(error.message || 'Search failed'));
+    console.warn('API fetch failed, using mock data:', error.message);
+    // Fallback to mock data when API is not available
+    const searchQuery = action.payload.toLowerCase();
+    const filteredProducts = mockProducts.filter(p => 
+      p.name.toLowerCase().includes(searchQuery) || 
+      p.description.toLowerCase().includes(searchQuery)
+    );
+    yield put(actions.searchProductsSuccess(filteredProducts));
   }
 }
 
