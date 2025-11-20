@@ -21,12 +21,12 @@ export const CategoryCard = ({ name, path, image, itemCount }: CategoryCardProps
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
           </div>
-          <div className="p-4">
+          <div className="p-3">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-semibold text-lg">{name}</h3>
+                <h3 className="font-semibold" style={{ fontSize: 'var(--text-base)' }}>{name}</h3>
                 {itemCount && (
-                  <p className="text-sm text-muted-foreground mt-1">{itemCount} items</p>
+                  <p className="text-muted-foreground mt-1" style={{ fontSize: 'var(--text-sm)' }}>{itemCount} items</p>
                 )}
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />

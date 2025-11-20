@@ -148,27 +148,27 @@ const ProductDetail = () => {
           </div>
 
           {/* Product Info */}
-          <div className="space-y-4 md:space-y-6">
+          <div className="space-y-4">
             <div>
-              <Badge variant="outline" className="mb-2 text-xs md:text-sm">{productDetail.brand}</Badge>
-              <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold mb-2 leading-tight">{productDetail.name}</h1>
+              <Badge variant="outline" className="mb-2" style={{ fontSize: 'var(--text-sm)' }}>{productDetail.brand}</Badge>
+              <h1 className="font-bold mb-2 leading-tight" style={{ fontSize: 'var(--text-2xl)' }}>{productDetail.name}</h1>
               
               {/* Rating */}
               <div className="flex items-center gap-2 mb-4 flex-wrap">
                 <div className="flex">{renderStars(productDetail.rating)}</div>
-                <span className="font-medium text-sm md:text-base">{productDetail.rating}</span>
-                <span className="text-muted-foreground text-xs md:text-sm">
+                <span className="font-medium" style={{ fontSize: 'var(--text-base)' }}>{productDetail.rating}</span>
+                <span className="text-muted-foreground" style={{ fontSize: 'var(--text-sm)' }}>
                   ({productDetail.reviewCount} reviews)
                 </span>
               </div>
 
               {/* Price */}
-              <div className="flex items-baseline gap-2 md:gap-4 mb-4 md:mb-6 flex-wrap">
-                <span className="text-3xl md:text-4xl font-bold text-primary">
+              <div className="flex items-baseline gap-3 mb-4 flex-wrap">
+                <span className="font-bold text-primary" style={{ fontSize: 'var(--text-3xl)' }}>
                   ${productDetail.price.toFixed(2)}
                 </span>
                 {productDetail.originalPrice && (
-                  <span className="text-xl md:text-2xl text-muted-foreground line-through">
+                  <span className="text-muted-foreground line-through" style={{ fontSize: 'var(--text-lg)' }}>
                     ${productDetail.originalPrice.toFixed(2)}
                   </span>
                 )}
@@ -177,17 +177,18 @@ const ProductDetail = () => {
               {/* Stock Status */}
               <div className="mb-6">
                 {productDetail.inStock ? (
-                  <Badge className="bg-success text-white">In Stock</Badge>
+                  <Badge className="bg-success text-white" style={{ fontSize: 'var(--text-sm)' }}>In Stock</Badge>
                 ) : (
-                  <Badge variant="destructive">Out of Stock</Badge>
+                  <Badge variant="destructive" style={{ fontSize: 'var(--text-sm)' }}>Out of Stock</Badge>
                 )}
               </div>
 
               {/* Actions */}
-              <div className="flex gap-3 md:gap-4 mb-6 md:mb-8">
+              <div className="flex gap-3 mb-6">
                 <Button
                   size="lg"
-                  className="flex-1 h-12 md:h-14 text-sm md:text-base font-semibold"
+                  className="flex-1 h-12 font-semibold"
+                  style={{ fontSize: 'var(--text-base)' }}
                   onClick={handleAddToCart}
                   disabled={!productDetail.inStock}
                 >
@@ -197,7 +198,8 @@ const ProductDetail = () => {
                 <Button
                   size="lg"
                   variant="default"
-                  className="flex-1 h-12 md:h-14 text-sm md:text-base bg-accent hover:bg-accent/90 text-accent-foreground font-semibold"
+                  className="flex-1 h-12 bg-accent hover:bg-accent/90 text-accent-foreground font-semibold"
+                  style={{ fontSize: 'var(--text-base)' }}
                   onClick={handleBuyNow}
                   disabled={!productDetail.inStock}
                 >
@@ -210,19 +212,19 @@ const ProductDetail = () => {
 
             {/* Description */}
             <div>
-              <h2 className="text-lg md:text-xl font-semibold mb-2 md:mb-3">Description</h2>
-              <p className="text-sm md:text-base text-muted-foreground leading-relaxed">{productDetail.description}</p>
+              <h2 className="font-semibold mb-2" style={{ fontSize: 'var(--text-lg)' }}>Description</h2>
+              <p className="text-muted-foreground leading-relaxed" style={{ fontSize: 'var(--text-base)' }}>{productDetail.description}</p>
             </div>
 
             <Separator />
 
             {/* Features */}
             <div>
-              <h2 className="text-lg md:text-xl font-semibold mb-2 md:mb-3">Key Features</h2>
+              <h2 className="font-semibold mb-2" style={{ fontSize: 'var(--text-lg)' }}>Key Features</h2>
               <ul className="space-y-2">
                 {productDetail.features.map((feature, index) => (
-                  <li key={index} className="flex items-start gap-2 text-sm md:text-base">
-                    <span className="text-primary mt-0.5 md:mt-1">✓</span>
+                  <li key={index} className="flex items-start gap-2" style={{ fontSize: 'var(--text-base)' }}>
+                    <span className="text-primary mt-0.5">✓</span>
                     <span>{feature}</span>
                   </li>
                 ))}
@@ -232,31 +234,31 @@ const ProductDetail = () => {
             <Separator />
 
             {/* Benefits */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
-              <Card className="p-3 md:p-4 text-center">
-                <Truck className="h-6 md:h-8 w-6 md:w-8 text-primary mx-auto mb-1.5 md:mb-2" />
-                <p className="text-xs md:text-sm font-medium">Free Shipping</p>
-                <p className="text-[10px] md:text-xs text-muted-foreground">On orders over $50</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <Card className="p-4 text-center">
+                <Truck className="h-8 w-8 text-primary mx-auto mb-2" />
+                <p className="font-medium" style={{ fontSize: 'var(--text-sm)' }}>Free Shipping</p>
+                <p className="text-muted-foreground" style={{ fontSize: 'var(--text-xs)' }}>On orders over $50</p>
               </Card>
-              <Card className="p-3 md:p-4 text-center">
-                <Shield className="h-6 md:h-8 w-6 md:w-8 text-primary mx-auto mb-1.5 md:mb-2" />
-                <p className="text-xs md:text-sm font-medium">1 Year Warranty</p>
-                <p className="text-[10px] md:text-xs text-muted-foreground">Full coverage</p>
+              <Card className="p-4 text-center">
+                <Shield className="h-8 w-8 text-primary mx-auto mb-2" />
+                <p className="font-medium" style={{ fontSize: 'var(--text-sm)' }}>1 Year Warranty</p>
+                <p className="text-muted-foreground" style={{ fontSize: 'var(--text-xs)' }}>Full coverage</p>
               </Card>
-              <Card className="p-3 md:p-4 text-center">
-                <RotateCcw className="h-6 md:h-8 w-6 md:w-8 text-primary mx-auto mb-1.5 md:mb-2" />
-                <p className="text-xs md:text-sm font-medium">30 Day Returns</p>
-                <p className="text-[10px] md:text-xs text-muted-foreground">Money back guarantee</p>
+              <Card className="p-4 text-center">
+                <RotateCcw className="h-8 w-8 text-primary mx-auto mb-2" />
+                <p className="font-medium" style={{ fontSize: 'var(--text-sm)' }}>30 Day Returns</p>
+                <p className="text-muted-foreground" style={{ fontSize: 'var(--text-xs)' }}>Money back guarantee</p>
               </Card>
             </div>
           </div>
         </div>
 
         {/* Reviews Section */}
-        <div className="mt-8 md:mt-16">
-          <h2 className="text-2xl md:text-3xl font-bold mb-4 md:mb-8">Customer Reviews</h2>
-          <Card className="p-6 md:p-8 text-center text-muted-foreground">
-            <p className="text-sm md:text-base">Reviews coming soon...</p>
+        <div className="mt-12">
+          <h2 className="font-bold mb-6" style={{ fontSize: 'var(--text-2xl)' }}>Customer Reviews</h2>
+          <Card className="p-8 text-center text-muted-foreground">
+            <p style={{ fontSize: 'var(--text-base)' }}>Reviews coming soon...</p>
           </Card>
         </div>
       </div>
