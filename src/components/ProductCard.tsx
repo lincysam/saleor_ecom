@@ -78,28 +78,28 @@ export const ProductCard = ({ product, showAddToCart = true }: ProductCardProps)
           />
         </div>
 
-        <div className="p-3 md:p-5 space-y-2.5 md:space-y-3.5">
-          <div className="flex items-center gap-1.5 text-xs md:text-sm">
-            <div className="flex items-center gap-0.5 px-1.5 md:px-2 py-0.5 bg-success/10 rounded">
-              <Star className="h-3 md:h-3.5 w-3 md:w-3.5 fill-success text-success" />
-              <span className="font-bold text-success text-xs md:text-sm">{product.rating}</span>
+        <div className="p-3 md:p-4 space-y-2">
+          <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5 px-1.5 py-0.5 bg-success/10 rounded">
+              <Star className="h-3 w-3 fill-success text-success" />
+              <span className="font-bold text-success" style={{ fontSize: 'var(--text-sm)' }}>{product.rating}</span>
             </div>
-            <span className="text-muted-foreground text-[10px] md:text-xs">({product.reviewCount.toLocaleString()})</span>
+            <span className="text-muted-foreground" style={{ fontSize: 'var(--text-xs)' }}>({product.reviewCount.toLocaleString()})</span>
           </div>
 
-          <h3 className="font-semibold text-sm md:text-base text-foreground line-clamp-2 min-h-[2.5rem] md:min-h-[3rem] group-hover:text-primary transition-colors leading-snug">
+          <h3 className="font-medium text-foreground line-clamp-2 min-h-[2.5rem] group-hover:text-primary transition-colors leading-tight" style={{ fontSize: 'var(--text-base)' }}>
             {product.name}
           </h3>
 
-          <p className="text-xs md:text-sm text-muted-foreground font-medium">{product.brand}</p>
+          <p className="text-muted-foreground font-medium" style={{ fontSize: 'var(--text-sm)' }}>{product.brand}</p>
 
-          <div className="flex items-baseline gap-2 md:gap-2.5 pt-1">
-            <span className="text-2xl md:text-3xl font-bold text-foreground">
+          <div className="flex items-baseline gap-2 pt-1">
+            <span className="font-bold text-foreground" style={{ fontSize: 'var(--text-xl)' }}>
               ${product.price.toFixed(2)}
             </span>
             {product.originalPrice && (
               <div className="flex flex-col">
-                <span className="text-xs md:text-sm text-muted-foreground line-through">
+                <span className="text-muted-foreground line-through" style={{ fontSize: 'var(--text-sm)' }}>
                   ${product.originalPrice.toFixed(2)}
                 </span>
               </div>
@@ -108,10 +108,11 @@ export const ProductCard = ({ product, showAddToCart = true }: ProductCardProps)
 
           {showAddToCart && (
             <Button
-              className="w-full shadow-md hover:shadow-lg transition-all font-semibold h-9 md:h-11 text-xs md:text-sm"
+              className="w-full shadow-md hover:shadow-lg transition-all font-semibold h-10"
+              style={{ fontSize: 'var(--text-base)' }}
               onClick={handleAddToCart}
             >
-              <ShoppingCart className="mr-1.5 md:mr-2 h-3.5 md:h-4 w-3.5 md:w-4" />
+              <ShoppingCart className="mr-2 h-4 w-4" />
               <span className="hidden sm:inline">Add to Cart</span>
               <span className="sm:hidden">Add</span>
             </Button>

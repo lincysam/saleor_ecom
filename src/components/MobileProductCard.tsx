@@ -40,9 +40,9 @@ export const MobileProductCard = ({ product }: MobileProductCardProps) => {
 
   return (
     <Link to={`/product/${product.id}`}>
-      <Card className="flex gap-3 p-3 hover:shadow-md transition-shadow border-border/40 bg-card">
+      <Card className="flex gap-3 p-2.5 hover:shadow-md transition-shadow border-border/40 bg-card">
         {/* Product Image */}
-        <div className="relative w-32 h-32 flex-shrink-0">
+        <div className="relative w-28 h-28 flex-shrink-0">
           <img
             src={imageSrc}
             alt={product.name}
@@ -66,17 +66,17 @@ export const MobileProductCard = ({ product }: MobileProductCardProps) => {
         {/* Product Details */}
         <div className="flex-1 flex flex-col justify-between min-w-0">
           {/* Product Name */}
-          <h3 className="font-medium text-sm text-foreground line-clamp-2 leading-tight mb-1">
+          <h3 className="font-medium text-foreground line-clamp-2 leading-tight mb-1" style={{ fontSize: 'var(--text-base)' }}>
             {product.name}
           </h3>
 
           {/* Rating */}
-          <div className="flex items-center gap-1.5 mb-2">
+          <div className="flex items-center gap-1.5 mb-1.5">
             <div className="flex items-center gap-0.5 px-1.5 py-0.5 bg-success/10 rounded">
-              <span className="font-bold text-success text-xs">{product.rating}</span>
-              <Star className="h-3 w-3 fill-success text-success" />
+              <span className="font-bold text-success" style={{ fontSize: 'var(--text-sm)' }}>{product.rating}</span>
+              <Star className="h-2.5 w-2.5 fill-success text-success" />
             </div>
-            <span className="text-muted-foreground text-[10px]">
+            <span className="text-muted-foreground" style={{ fontSize: 'var(--text-xs)' }}>
               ({product.reviewCount.toLocaleString()})
             </span>
           </div>
@@ -101,16 +101,16 @@ export const MobileProductCard = ({ product }: MobileProductCardProps) => {
 
             {/* Delivery & Offer Info */}
             {product.discount && (
-              <p className="text-xs text-success font-medium">
+              <p className="text-success font-medium" style={{ fontSize: 'var(--text-xs)' }}>
                 🔥 Limited time offer
               </p>
             )}
             {product.inStock ? (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-muted-foreground" style={{ fontSize: 'var(--text-xs)' }}>
                 Free delivery
               </p>
             ) : (
-              <p className="text-xs text-destructive font-medium">
+              <p className="text-destructive font-medium" style={{ fontSize: 'var(--text-xs)' }}>
                 Out of stock
               </p>
             )}
